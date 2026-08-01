@@ -11,14 +11,13 @@ pub enum EnvSubcommand {
     Add { name: String, url: String },
     List,
     Use { name: String },
-    Remove { name: String },
     Current,
+    Remove { name: String },
 }
 
 impl EnvCommand {
-    pub async fn execute(self) -> anyhow::Result<()> {
+    pub fn execute(self) -> anyhow::Result<()> {
         let manager = ConfigManager::new()?;
-
         match &self.command {
             EnvSubcommand::Add { name, url } => {
                 manager.add_environment(name, url)?;
@@ -29,13 +28,12 @@ impl EnvCommand {
                 manager.use_environment(name)?;
                 println!("✓ Using environment '{}'", name);
             }
-            EnvSubcommand::Current => manager.current_environment()?,
+            EnvSubcommand::Current => manager.print_current_environment()?,
             EnvSubcommand::Remove { name } => {
                 manager.remove_environment(name)?;
                 println!("✓ Removed environment '{}'", name);
             }
         }
-
         Ok(())
     }
 }

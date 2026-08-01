@@ -1,4 +1,4 @@
-pub mod commands;
+mod commands;
 mod env;
 
 pub use commands::Cli;

@@ -8,7 +8,7 @@ pub struct Config {
     pub default_output: String,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Environment {
     pub url: String,
 }

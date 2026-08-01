@@ -5,30 +5,32 @@ use std::{
 
 use anyhow::Context;
 
-pub async fn init() -> anyhow::Result<()> {
+pub fn init() -> anyhow::Result<()> {
     let root = std::env::current_dir()?;
 
-    let apix = root.join(".kivo");
+    let kivo = root.join(".kivo");
 
-    if apix.exists() {
-        println!("✔ .kivo already exists");
+    if kivo.exists() {
+        println!("✔ `.kivo` already exists");
         return Ok(());
     }
 
-    fs::create_dir(&apix)?;
+    fs::create_dir(&kivo)?;
 
-    fs::create_dir(apix.join("collections"))?;
+    fs::create_dir(kivo.join("collections"))?;
+
+    fs::create_dir(kivo.join("templates"))?;
 
     fs::write(
-        apix.join("config.toml"),
+        kivo.join("config.toml"),
         r#"current_environment = "local"
 default_output = "table"
         "#,
     )?;
 
-    fs::write(apix.join("environments.toml"), "")?;
+    fs::write(kivo.join("environments.toml"), "")?;
 
-    println!("✔ Created .kivo");
+    println!("✔ Created `.kivo`");
     Ok(())
 }
 

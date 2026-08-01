@@ -27,17 +27,17 @@ impl ConfigManager {
     fn load_environments(&self) -> anyhow::Result<Environments> {
         let text = fs::read_to_string(self.environments_path())?;
 
-        let envs: Environments = if text.is_empty() {
+        let envs = if text.is_empty() {
             Environments::new()
         } else {
-            toml::from_str(&text)?
+            toml::from_str::<Environments>(&text)?
         };
 
         Ok(envs)
     }
 
     fn save_environments(&self, envs: &Environments) -> anyhow::Result<()> {
-        let toml = toml::to_string_pretty(&envs)?;
+        let toml = toml::to_string_pretty(envs)?;
         fs::write(self.environments_path(), toml)?;
         Ok(())
     }
@@ -45,13 +45,13 @@ impl ConfigManager {
     fn load_config(&self) -> anyhow::Result<Config> {
         let text = fs::read_to_string(self.config_path())?;
 
-        let config: Config = toml::from_str(&text)?;
+        let config = toml::from_str::<Config>(&text)?;
 
         Ok(config)
     }
 
     fn save_config(&self, config: &Config) -> anyhow::Result<()> {
-        let toml = toml::to_string_pretty(config)?;
+        let toml = toml::to_string_pretty(&config)?;
 
         fs::write(self.config_path(), toml)?;
 
@@ -62,7 +62,7 @@ impl ConfigManager {
         let mut envs = self.load_environments()?;
 
         if envs.contains_key(name) {
-            anyhow::bail!("Environment '{}' already exists.", name);
+            anyhow::bail!("Environment '{name}' already exists")
         }
 
         envs.insert(
@@ -73,7 +73,6 @@ impl ConfigManager {
         );
 
         self.save_environments(&envs)?;
-
         Ok(())
     }
 
@@ -92,29 +91,31 @@ impl ConfigManager {
 
         match envs.get(name) {
             Some(_) => {
-                let mut config: Config = self.load_config()?;
+                let mut config = self.load_config()?;
                 if &config.current_environment == name {
-                    anyhow::bail!("Environment '{name}' is already in use")
+                    anyhow::bail!("Environment '{name}' is already your current environment");
                 }
+
                 config.current_environment = name.to_string();
-                self.save_config(&config)
+
+                self.save_config(&config)?;
             }
             None => anyhow::bail!("Environment '{name}' not found"),
         }
+        Ok(())
     }
 
-    pub fn current_environment(&self) -> anyhow::Result<()> {
+    pub fn print_current_environment(&self) -> anyhow::Result<()> {
         let config = self.load_config()?;
-
         println!("Current Environment: '{}'", config.current_environment);
-
         Ok(())
     }
 
     pub fn remove_environment(&self, name: &str) -> anyhow::Result<()> {
         let config = self.load_config()?;
+
         if &config.current_environment == name {
-            anyhow::bail!("Environment '{name}' is currently in use");
+            anyhow::bail!("Cannot delete environment '{name}' as its currently being used")
         }
 
         let mut envs = self.load_environments()?;
@@ -127,5 +128,17 @@ impl ConfigManager {
         self.save_environments(&envs)?;
 
         Ok(())
+    }
+
+    pub fn current_environment(&self) -> anyhow::Result<Environment> {
+        let config = self.load_config()?;
+        let envs = self.load_environments()?;
+
+        match envs.get(&config.current_environment) {
+            Some(env) => {
+                Ok(env.clone())
+            }
+            None => anyhow::bail!("Current environment '{}' not found", config.current_environment),
+        }
     }
 }
