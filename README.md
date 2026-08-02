@@ -57,6 +57,17 @@ Verify the installation:
 kivo --help
 ```
 
+### macOS
+
+The macOS binaries are currently unsigned. If macOS blocks the application, run:
+
+```bash
+xattr -d com.apple.quarantine kivo
+chmod +x kivo
+```
+
+or choose **Open Anyway** in **System Settings → Privacy & Security**.
+
 ---
 
 ## Getting Started
