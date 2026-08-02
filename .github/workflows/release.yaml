@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    tags: 
+    tags:
       - "v*"
 
 permissions:
@@ -12,12 +12,12 @@ jobs:
   build:
     strategy:
       matrix:
-        include: 
+        include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             artifact: kivo-linux-x86_64
 
-          - os: macos-13
+          - os: macos-latest
             target: x86_64-apple-darwin
             artifact: kivo-macos-intel
 
@@ -32,15 +32,32 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      
-      - run: cargo build --release --target ${{ matrix.target }}
 
-      - uses: softprops/action-gh-release@v2
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Prepare artifact
+        shell: bash
+        run: |
+          mkdir artifacts
+
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp target/${{ matrix.target }}/release/kivo.exe \
+              artifacts/${{ matrix.artifact }}
+          else
+            cp target/${{ matrix.target }}/release/kivo \
+              artifacts/${{ matrix.artifact }}
+          fi
+
+      - name: Upload release asset
+        uses: softprops/action-gh-release@v2
         with:
           files: |
-            target/${{ matrix.target }}/release/${{ matrix.artifact }}
+            artifacts/${{ matrix.artifact }}

@@ -1,25 +1,23 @@
-# kivo
+# Kivo
 
-A developer-first API CLI for interacting with REST APIs directly from the terminal.
+A fast, YAML-based API client for developers.
 
-`kivo` helps teams replace scattered curl commands and bulky API clients with a project-aware CLI that lives alongside the codebase.
+Kivo lets you define reusable API collections, manage environments, and send HTTP requests directly from your terminal—all from within your project.
 
 ## Features
 
 - 🚀 Project-based configuration
 - 🌍 Multiple environments
-- 🔍 Automatic project discovery
-- 📡 Send HTTP requests
-- 🔐 Authentication (coming soon)
-- 📚 API collections (coming soon)
-- 🎨 Beautiful terminal output
-- 🖥️ Interactive TUI (planned)
+- 📁 YAML API collections
+- 🌐 HTTP GET, POST, PUT, PATCH, DELETE
+- 🛣️ Path parameter interpolation
+- 📦 JSON request bodies
+- 📊 Response status, duration, and size
+- 🎨 Pretty JSON output
 
 ## Why?
 
-Most API clients store configuration globally.
-
-`kivo` stores everything inside your project.
+Instead of maintaining curl commands or sharing Postman collections, Kivo keeps your API definitions inside your repository.
 
 ```
 my-api/
@@ -29,15 +27,37 @@ my-api/
     ├── config.toml
     ├── environments.toml
     └── collections/
+        └── objects.yaml
 ```
 
-Every repository carries its own API configuration, making onboarding and collaboration much easier.
+Your API configuration lives with your code, making it easier to collaborate and onboard new developers.
+
+---
 
 ## Installation
 
+Download the latest release for your operating system from the **GitHub Releases** page.
+
+1. Download the appropriate binary for your platform.
+2. Make it executable (Linux/macOS):
+
 ```bash
-cargo install kivo
+chmod +x kivo
 ```
+
+3. Move it to a directory in your `PATH` (optional):
+
+```bash
+sudo mv kivo /usr/local/bin/
+```
+
+Verify the installation:
+
+```bash
+kivo --help
+```
+
+---
 
 ## Getting Started
 
@@ -47,37 +67,64 @@ Initialize a project:
 kivo init
 ```
 
-Add an environment:
+Create an environment:
 
 ```bash
-kivo env add local http://localhost:8080
+kivo env add local https://api.restful-api.dev
 ```
 
-Use the environment:
+Select it:
 
 ```bash
 kivo env use local
 ```
 
-List environments:
+Create a collection:
 
-```bash
-kivo env list
+```yaml
+name: objects
+
+commands:
+  get:
+    method: GET
+    path: /objects/{id}
+
+  create:
+    method: POST
+    path: /objects
+    body:
+      name: "Apple MacBook"
 ```
 
-Send a request:
+Run a request:
 
 ```bash
-kivo request GET /users
+kivo objects get --id 7
 ```
+
+Create a resource:
+
+```bash
+kivo objects create
+```
+
+---
 
 ## Roadmap
 
 - [x] Project initialization
 - [x] Environment management
+- [x] YAML collections
 - [x] HTTP requests
+- [x] Path parameter interpolation
+- [x] JSON request bodies
+- [ ] Query parameters
+- [ ] Body interpolation
+- [ ] Authentication
 - [ ] Syntax highlighting
-- [ ] Ratatui interface
+- [ ] Interactive TUI
+
+---
 
 ## License
 
