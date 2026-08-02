@@ -75,11 +75,7 @@ kivo request GET /users
 
 - [x] Project initialization
 - [x] Environment management
-- [ ] HTTP requests
-- [ ] Authentication
-- [ ] Collections
-- [ ] OpenAPI import
-- [ ] gRPC support
+- [x] HTTP requests
 - [ ] Syntax highlighting
 - [ ] Ratatui interface
 

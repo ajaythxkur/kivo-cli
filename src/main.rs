@@ -1,10 +1,10 @@
 use clap::Parser;
 
 mod cli;
-mod config;
-mod project;
 mod collections;
+mod config;
 mod http;
+mod project;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

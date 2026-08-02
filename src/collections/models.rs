@@ -1,9 +1,11 @@
 use std::collections::HashMap;
 
+use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize)]
 pub struct Collection {
+    #[allow(dead_code)]
     pub name: String,
     pub commands: HashMap<String, CollectionCommand>,
 }
@@ -12,31 +14,17 @@ pub struct Collection {
 pub struct CollectionCommand {
     pub method: HttpMethod,
     pub path: String,
-    pub body: Option<CollectionBody>
+    #[serde(default)]
+    pub headers: IndexMap<String, String>,
+    pub body: Option<serde_json::Value>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize, Clone, Copy)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum HttpMethod {
     Get,
     Post,
     Put,
     Patch,
-    Delete
-}
-
-#[derive(Debug, Deserialize, Serialize)]
-pub struct CollectionBody {
-    pub file: String
-}
-
-pub struct CollectionInvocation {
-    pub collection: String,
-    pub command: String,
-    pub args: Vec<String>
-}
-
-pub struct Response {
-    pub status: u16,
-    pub body: String
+    Delete,
 }

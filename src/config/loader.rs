@@ -135,10 +135,11 @@ impl ConfigManager {
         let envs = self.load_environments()?;
 
         match envs.get(&config.current_environment) {
-            Some(env) => {
-                Ok(env.clone())
-            }
-            None => anyhow::bail!("Current environment '{}' not found", config.current_environment),
+            Some(env) => Ok(env.clone()),
+            None => anyhow::bail!(
+                "Current environment '{}' not found",
+                config.current_environment
+            ),
         }
     }
 }

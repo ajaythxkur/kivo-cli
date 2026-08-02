@@ -1,4 +1,7 @@
-use crate::{collections::models::{CollectionCommand, HttpMethod, Response}, http::client::HttpClient};
+use crate::{
+    collections::models::{CollectionCommand, HttpMethod, Response},
+    http::client::HttpClient,
+};
 
 impl CollectionCommand {
     pub async fn execute(&self, base_url: &str) -> anyhow::Result<Response> {
@@ -25,9 +28,6 @@ impl CollectionCommand {
         let status = response.status().as_u16();
         let body = response.text().await?;
 
-        Ok(Response {
-            status,
-            body
-        })
+        Ok(Response { status, body })
     }
 }

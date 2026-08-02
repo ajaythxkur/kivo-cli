@@ -3,7 +3,7 @@ use std::{fs, path::PathBuf};
 use crate::{collections::models::Collection, project};
 
 pub struct CollectionManager {
-    root: PathBuf
+    root: PathBuf,
 }
 
 impl CollectionManager {
@@ -25,7 +25,7 @@ impl CollectionManager {
         }
 
         let text = fs::read_to_string(path)?;
-        
+
         let collection = serde_yaml::from_str::<Collection>(&text)?;
 
         Ok(collection)
