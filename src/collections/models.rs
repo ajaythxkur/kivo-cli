@@ -16,6 +16,8 @@ pub struct CollectionCommand {
     pub path: String,
     #[serde(default)]
     pub headers: IndexMap<String, String>,
+    #[serde(default)]
+    pub query: IndexMap<String, String>,
     pub body: Option<serde_json::Value>,
 }
 
