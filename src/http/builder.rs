@@ -1,8 +1,7 @@
 use indexmap::IndexMap;
 
 use crate::{
-    collections::{invocation::CollectionInvocation, models::CollectionCommand},
-    http::{interpolate::interpolate, models::Request},
+    collections::{invocation::CollectionInvocation, models::CollectionCommand}, http::{interpolate::{interpolate, interpolate_body}, models::Request},
 };
 
 pub struct RequestBuilder;
@@ -18,11 +17,17 @@ impl RequestBuilder {
         let query = Self::build_query(&command.query, invocation)?;
         let url = Self::build_url(&format!("{base_url}{path}"), &query);
 
+        let body = command
+            .body
+            .as_ref()
+            .map(|b| interpolate_body(b, invocation))
+            .transpose()?;
+
         Ok(Request {
             method: command.method.clone(),
             url,
             headers,
-            body: command.body.clone(),
+            body,
         })
     }
 
